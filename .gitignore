@@ -47,3 +47,7 @@ build/
 # Local testing
 .coverage
 htmlcov/
+
+# Local AI-tool files
+CLAUDE.md
+.claude/
