@@ -4,7 +4,7 @@ A small Flask service on AWS ECS Fargate, built to practise reliability work and
 When one of its two tasks was stopped, the service was steady again after 78 seconds. When a bad release made 30%
 of requests fail, the burn-rate alarm fired after 3 minutes 5 seconds and the release was rolled back.
 
-[![Two timelines. Test 1: one of two tasks is stopped on 28 April 2026, a new task starts after 39 seconds and the service is steady after 78 seconds. Test 2: a release with a 30 percent error rate goes live on 29 April 2026, the page is sent after 3 minutes 5 seconds and the rollback is finished after 6 minutes 24 seconds.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@9bf3f49d1127417e3d87b23761f7dd07d07afffe/docs/diagrams/experiments.png)](docs/diagrams/experiments.svg)
+[![Two timelines. Test 1: one of two tasks is stopped on 28 April 2026, a new task starts after 39 seconds and the service is steady after 78 seconds. Test 2: a release with a 30 percent error rate goes live on 29 April 2026, the page is sent after 3 minutes 5 seconds and the rollback is finished after 6 minutes 24 seconds.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@7940b94c556459f7f147f5108787633da077a40f/docs/diagrams/experiments.png)](docs/diagrams/experiments.svg)
 
 > **This was a short lab, not a running service.** It was measured on 28 and 29 April 2026 and then removed.
 > There is no live address. The code, screenshots and post-mortem are what remains.
@@ -26,7 +26,7 @@ region is in [sre-landing-zone](https://github.com/JadenRazo/sre-landing-zone).
 
 ## Architecture
 
-[![AWS architecture. Clients reach two Flask tasks on ECS Fargate in private subnets through an Application Load Balancer in public subnets. One NAT gateway carries outbound traffic. Load balancer counts feed two CloudWatch burn-rate alarms, and an SNS topic sends them by email. GitHub Actions deploys through an OIDC role.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@9bf3f49d1127417e3d87b23761f7dd07d07afffe/docs/diagrams/architecture.png)](docs/diagrams/architecture.svg)
+[![AWS architecture. Clients reach two Flask tasks on ECS Fargate in private subnets through an Application Load Balancer in public subnets. One NAT gateway carries outbound traffic. Load balancer counts feed two CloudWatch burn-rate alarms, and an SNS topic sends them by email. GitHub Actions deploys through an OIDC role.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@7940b94c556459f7f147f5108787633da077a40f/docs/diagrams/architecture.png)](docs/diagrams/architecture.svg)
 
 | Part | What it does |
 | --- | --- |
@@ -79,7 +79,7 @@ This dashboard shows a second task stop later the same day, around 20:45 UTC. Th
 
 ## Delivery pipeline
 
-[![Three lanes. Pull requests run pytest, Terraform validation, TFLint and Checkov with no AWS access. The deploy workflow is started by hand, checks identity through OIDC, pushes an image, registers a new task revision and waits for the service to be stable. Rollback is done by a person with the runbook.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@9bf3f49d1127417e3d87b23761f7dd07d07afffe/docs/diagrams/delivery.png)](docs/diagrams/delivery.svg)
+[![Three lanes. Pull requests run pytest, Terraform validation, TFLint and Checkov with no AWS access. The deploy workflow is started by hand, checks identity through OIDC, pushes an image, registers a new task revision and waits for the service to be stable. Rollback is done by a person with the runbook.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app@7940b94c556459f7f147f5108787633da077a40f/docs/diagrams/delivery.png)](docs/diagrams/delivery.svg)
 
 1. **Check.** [`test.yml`](.github/workflows/test.yml) and [`terraform.yml`](.github/workflows/terraform.yml) run on
    every pull request and on `main`. They hold no AWS credentials.
