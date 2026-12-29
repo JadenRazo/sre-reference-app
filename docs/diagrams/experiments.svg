@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Two failures, measured on a running service</title>
+<desc id="d">Two timelines. On 28 April 2026 one of two tasks was stopped and the service was steady again after 78 seconds. On 29 April 2026 the error rate was raised from 5 to 30 percent: the fast-burn alarm fired after 3 minutes 5 seconds and the rollback was finished 6 minutes 24 seconds after the change.</desc>
+<defs>
+</defs>
+<rect width="1600" height="940" fill="#ffffff">
+</rect>
+<text x="40" y="50" font-size="30" font-weight="700" fill="#1b2430" text-anchor="start">Two failures, measured on a running service</text>
+<text x="40" y="78" font-size="17" font-weight="400" fill="#4a5866" text-anchor="start">Both tests ran on two Fargate tasks with about 5 test requests per second and no real users. The normal error rate was set to 5%.</text>
+<rect x="40" y="112" width="1520" height="376" rx="6" fill="#f2f8fd" stroke="#2f6fbd" stroke-width="2">
+</rect>
+<text x="56" y="137" font-size="16" font-weight="700" fill="#1d5aa3" text-anchor="start">1. One of two tasks is stopped</text>
+<text x="56" y="157" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">28 April 2026, 18:37:23 UTC. Seconds after the stop command</text>
+<rect x="1384" y="124" width="162" height="28" rx="6" fill="#fff" stroke="#2f6fbd" stroke-width="1.5">
+</rect>
+<text x="1465" y="143" font-size="14.5" font-weight="700" fill="#1d5aa3" text-anchor="middle">Steady after 78 s</text>
+<rect x="40" y="518" width="1520" height="380" rx="6" fill="#fef7ef" stroke="#c2670f" stroke-width="2">
+</rect>
+<text x="56" y="543" font-size="16" font-weight="700" fill="#a04f06" text-anchor="start">2. A bad release makes 30% of requests fail</text>
+<text x="56" y="563" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">29 April 2026, times in UTC. The bars show the share of failed requests in each minute</text>
+<rect x="1352" y="530" width="194" height="28" rx="6" fill="#fff" stroke="#c2670f" stroke-width="1.5">
+</rect>
+<text x="1449" y="549" font-size="14.5" font-weight="700" fill="#a04f06" text-anchor="middle">Alarm after 3 min 5 s</text>
+<rect x="60" y="364" width="480" height="104" rx="6" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="2.2">
+</rect>
+<text x="75" y="403" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="start">4.5% of 2,154 requests failed</text>
+<text x="75" y="424" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">In the whole 8-minute run. A run without a failure</text>
+<text x="75" y="443" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">had 4.8%, so no extra errors were seen.</text>
+<rect x="560" y="364" width="480" height="104" rx="6" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="2.2">
+</rect>
+<text x="575" y="403" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="start">Why it held</text>
+<text x="575" y="424" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">The other task kept serving, and the load balancer</text>
+<text x="575" y="443" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">waits 30 s, not 300 s, to drain a stopped task.</text>
+<rect x="1060" y="364" width="480" height="104" rx="6" fill="#fff9e0" stroke="#a37a00" stroke-width="2.2">
+</rect>
+<text x="1075" y="403" font-size="16.5" font-weight="700" fill="#7a5b00" text-anchor="start">What it does not prove</text>
+<text x="1075" y="424" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">One run, light traffic. The page alarm stayed OK</text>
+<text x="1075" y="443" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">but had no data for a full hour yet.</text>
+<rect x="60" y="774" width="480" height="104" rx="6" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="2.2">
+</rect>
+<text x="75" y="813" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="start">Expected: 60 to 70 minutes</text>
+<text x="75" y="834" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">The alarm looks at one hour, so the plan</text>
+<text x="75" y="853" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">assumed it needs a full hour of data. It does not.</text>
+<rect x="560" y="774" width="480" height="104" rx="6" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="2.2">
+</rect>
+<text x="575" y="813" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="start">Why it was so fast</text>
+<text x="575" y="834" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">There was no earlier traffic in that hour to</text>
+<text x="575" y="853" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">dilute the errors. Busy services detect it later.</text>
+<rect x="1060" y="774" width="480" height="104" rx="6" fill="#fff9e0" stroke="#a37a00" stroke-width="2.2">
+</rect>
+<text x="1075" y="813" font-size="16.5" font-weight="700" fill="#7a5b00" text-anchor="start">What was not observed</text>
+<text x="1075" y="834" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">The alarm closing. The test ended at the rollback, so</text>
+<text x="1075" y="853" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">the all-clear at 08:46 is calculated, not seen.</text>
+<rect x="90" y="192" width="202.85714285714283" height="38" rx="5" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="1.8">
+</rect>
+<text x="191.42857142857142" y="216.5" font-size="14.5" font-weight="700" fill="#22641f" text-anchor="middle">two tasks</text>
+<rect x="292.85714285714283" y="192" width="791.1428571428571" height="38" rx="5" fill="#fff9e0" stroke="#a37a00" stroke-width="1.8">
+</rect>
+<text x="688.4285714285714" y="216.5" font-size="14.5" font-weight="700" fill="#7a5b00" text-anchor="middle">one task answers all requests</text>
+<rect x="1084" y="192" width="426" height="38" rx="5" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="1.8">
+</rect>
+<text x="1297" y="216.5" font-size="14.5" font-weight="700" fill="#22641f" text-anchor="middle">two tasks again</text>
+<line x1="90" y1="242" x2="1510" y2="242" stroke="#1b2430" stroke-width="2.4">
+</line>
+<line x1="90" y1="236" x2="90" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="90" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">-20 s</text>
+<line x1="292.85714285714283" y1="236" x2="292.85714285714283" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="292.85714285714283" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">0 s</text>
+<line x1="495.71428571428567" y1="236" x2="495.71428571428567" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="495.71428571428567" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">20 s</text>
+<line x1="698.5714285714286" y1="236" x2="698.5714285714286" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="698.5714285714286" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">40 s</text>
+<line x1="901.4285714285713" y1="236" x2="901.4285714285713" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="901.4285714285713" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">60 s</text>
+<line x1="1104.2857142857142" y1="236" x2="1104.2857142857142" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1104.2857142857142" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">80 s</text>
+<line x1="1307.142857142857" y1="236" x2="1307.142857142857" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1307.142857142857" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">100 s</text>
+<line x1="1510" y1="236" x2="1510" y2="248" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1510" y="267" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">120 s</text>
+<line x1="292.85714285714283" y1="278" x2="292.85714285714283" y2="286" stroke="#b3261b" stroke-width="1.6">
+</line>
+<circle cx="292.85714285714283" cy="242" r="7" fill="#fdeceb" stroke="#b3261b" stroke-width="3">
+</circle>
+<text x="292.85714285714283" y="304" font-size="16.5" font-weight="700" fill="#a01f15" text-anchor="middle">Task stopped</text>
+<text x="292.85714285714283" y="324" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">aws ecs stop-task</text>
+<line x1="688.4285714285714" y1="278" x2="688.4285714285714" y2="286" stroke="#2f6fbd" stroke-width="1.6">
+</line>
+<circle cx="688.4285714285714" cy="242" r="7" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="3">
+</circle>
+<text x="688.4285714285714" y="304" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="middle">39 s: new task starts</text>
+<text x="688.4285714285714" y="324" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">ECS replaces it by itself</text>
+<line x1="992.7142857142857" y1="278" x2="992.7142857142857" y2="286" stroke="#2f6fbd" stroke-width="1.6">
+</line>
+<circle cx="992.7142857142857" cy="242" r="7" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="3">
+</circle>
+<text x="994.7142857142857" y="304" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="end">69 s: registered</text>
+<text x="994.7142857142857" y="324" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="end">with the load balancer</text>
+<line x1="1084" y1="278" x2="1084" y2="286" stroke="#2c7a2c" stroke-width="1.6">
+</line>
+<circle cx="1084" cy="242" r="7" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="3">
+</circle>
+<text x="1082" y="304" font-size="16.5" font-weight="700" fill="#22641f" text-anchor="start">78 s: steady state</text>
+<text x="1082" y="324" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">reported by ECS</text>
+<rect x="231.9999999999995" y="598" width="35.50000000000051" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="249.74999999999974" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">35%</text>
+<rect x="267.5" y="598" width="177.5" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="356.25" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">25%</text>
+<rect x="445" y="598" width="177.5" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="533.75" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">29%</text>
+<rect x="622.5" y="598" width="177.5" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="711.25" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">28%</text>
+<rect x="800" y="598" width="177.5" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="888.75" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">27%</text>
+<rect x="977.5" y="598" width="177.5" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="1066.25" y="622.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">21%</text>
+<rect x="1155" y="598" width="177.5" height="38" rx="5" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="1.8">
+</rect>
+<text x="1243.75" y="622.5" font-size="14.5" font-weight="700" fill="#22641f" text-anchor="middle">5%</text>
+<rect x="1332.5" y="598" width="35.500000000000455" height="38" rx="5" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="1.8">
+</rect>
+<text x="1350.2500000000002" y="622.5" font-size="14.5" font-weight="700" fill="#22641f" text-anchor="middle">2%</text>
+<line x1="90" y1="648" x2="1510" y2="648" stroke="#1b2430" stroke-width="2.4">
+</line>
+<line x1="90" y1="642" x2="90" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="90" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:39</text>
+<line x1="267.5" y1="642" x2="267.5" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="267.5" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:40</text>
+<line x1="445" y1="642" x2="445" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="445" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:41</text>
+<line x1="622.5" y1="642" x2="622.5" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="622.5" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:42</text>
+<line x1="800" y1="642" x2="800" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="800" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:43</text>
+<line x1="977.5" y1="642" x2="977.5" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="977.5" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:44</text>
+<line x1="1155" y1="642" x2="1155" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1155" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:45</text>
+<line x1="1332.5" y1="642" x2="1332.5" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1332.5" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:46</text>
+<line x1="1510" y1="642" x2="1510" y2="654" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1510" y="673" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">07:47</text>
+<line x1="231.9999999999995" y1="684" x2="231.9999999999995" y2="692" stroke="#b3261b" stroke-width="1.6">
+</line>
+<circle cx="231.9999999999995" cy="648" r="7" fill="#fdeceb" stroke="#b3261b" stroke-width="3">
+</circle>
+<text x="231.9999999999995" y="710" font-size="16.5" font-weight="700" fill="#a01f15" text-anchor="middle">07:39:48 Bad release live</text>
+<text x="231.9999999999995" y="730" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">error rate set to 30%</text>
+<line x1="778.7000000000005" y1="684" x2="778.7000000000005" y2="692" stroke="#b4530a" stroke-width="1.6">
+</line>
+<circle cx="778.7000000000005" cy="648" r="7" fill="#fff3e4" stroke="#b4530a" stroke-width="3">
+</circle>
+<text x="778.7000000000005" y="710" font-size="16.5" font-weight="700" fill="#994505" text-anchor="middle">07:42:53 Page sent</text>
+<text x="778.7000000000005" y="730" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">1-hour burn rate above 14.4, rollback starts</text>
+<line x1="1368.0000000000005" y1="684" x2="1368.0000000000005" y2="692" stroke="#2c7a2c" stroke-width="1.6">
+</line>
+<circle cx="1368.0000000000005" cy="648" r="7" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="3">
+</circle>
+<text x="1368.0000000000005" y="710" font-size="16.5" font-weight="700" fill="#22641f" text-anchor="middle">07:46:12 Rolled back</text>
+<text x="1368.0000000000005" y="730" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">6 min 24 s after the change</text>
+</svg>
