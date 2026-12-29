@@ -76,13 +76,14 @@ the hypothesis.
 ## 3. Timeline (UTC)
 
 Filled in from `regression-timeline.json` and CloudWatch metric queries.
+The account number in both files is replaced by the example `123456789012`.
 
 - **2026-04-29T07:36:10Z**: Pre-flight check completed. Service running on
-  `arn:aws:ecs:us-west-2:569239324174:task-definition/sre-app:5`. Both
+  `arn:aws:ecs:us-west-2:123456789012:task-definition/sre-app:5`. Both
   burn-rate alarms in `OK`. ALB DNS
   `sre-app-alb-1243008614.us-west-2.elb.amazonaws.com` resolvable.
 - **2026-04-29T07:39:48Z (T+0)**: `update-service` to regression task
-  definition `arn:aws:ecs:us-west-2:569239324174:task-definition/sre-app:6`
+  definition `arn:aws:ecs:us-west-2:123456789012:task-definition/sre-app:6`
   (`ERROR_RATE = 0.30`) reached steady state. Traffic generator started at
   5 rps.
 - **2026-04-29T07:40:00Z (T+12s)**: First CloudWatch 1-minute aggregation
@@ -91,7 +92,7 @@ Filled in from `regression-timeline.json` and CloudWatch metric queries.
   percent baseline. The dashboard's `5xx count` widget would have surfaced
   this on its next 60-second refresh.
 - **2026-04-29T07:42:53Z (T+3m05s)**: `sre-app-fast-burn` transitioned
-  `OK -> ALARM`. SNS topic `arn:aws:sns:us-west-2:569239324174:sre-app-slo-alerts`
+  `OK -> ALARM`. SNS topic `arn:aws:sns:us-west-2:123456789012:sre-app-slo-alerts`
   fanned out to the email subscription. Wall-clock from injection to first
   page: 3 minutes 5 seconds. **This is much faster than the pre-registered
   60-to-70-minute hypothesis** — see section 7.

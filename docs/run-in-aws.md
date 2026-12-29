@@ -15,7 +15,7 @@ terraform plan  -var "alarm_email=YOUR_EMAIL"
 terraform apply -var "alarm_email=YOUR_EMAIL"
 ```
 
-Pass `alarm_email` every time. Without it, Terraform uses the default address in `variables.tf`. AWS sends a confirmation
+Pass `alarm_email` every time. It has no default, so Terraform asks for it when it is missing. AWS sends a confirmation
 email, and alarms reach you only after you accept it.
 
 The first apply starts a public placeholder image. It does not answer on port 8080, so the targets stay unhealthy until you
@@ -50,8 +50,8 @@ aws ecs wait services-stable --region us-west-2 --cluster sre-app-cluster --serv
 
 ## 4. Deploy from GitHub Actions (optional)
 
-In a fork, set the `github_repo` variable to your repository and change `AWS_DEPLOY_ROLE_ARN` in
-`.github/workflows/deploy.yml` to your `deploy_role_arn` output. Then start the `deploy` workflow by hand and type
+Set the repository secret `AWS_ACCOUNT_ID` to your AWS account number. In a fork, also set the `github_repo` variable to
+your repository. Then start the `deploy` workflow by hand and type
 `deploy-lab`. A push never deploys.
 
 ## 5. Repeat the bad release test (optional)

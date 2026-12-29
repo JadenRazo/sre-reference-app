@@ -13,7 +13,6 @@ variable "name_prefix" {
 variable "alarm_email" {
   description = "Email address subscribed to the SLO burn-rate alarm SNS topic. The subscription is created in pending state; the recipient must click the AWS confirmation link before notifications fire."
   type        = string
-  default     = "jadenscottrazo@gmail.com"
 }
 
 variable "github_repo" {
