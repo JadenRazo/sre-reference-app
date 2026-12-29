@@ -19,8 +19,8 @@ screenshots and post-mortems remain. A maintenance task must not recreate it.
   `regression-timeline.json`. `runbooks/high-latency.md` is an operational
   procedure, not an instruction to inject a fault during routine maintenance.
 - Deployment: `.github/workflows/deploy.yml` is the current trigger authority.
-  Older README text mentions push deployment; the current workflow is manual
-  with `deploy-lab` confirmation and the `sre-reference-app-lab` environment.
+  It is manual, with `deploy-lab` confirmation and the `sre-reference-app-lab`
+  environment. The recorded April 2026 runs were started by a push.
 
 ## Preserve evidence and operating limits
 
@@ -56,8 +56,9 @@ tflint --recursive --format=compact
 Initialization and TFLint plugin setup may download dependencies; use the workflow
 for versions/setup and its Checkov exception list. These are static checks, not
 cloud acceptance. For documentation changes, verify links and claims against
-the named sources; no fault drill or container build is required. Visual changes
-follow `diagrams/README.md` and their generator rather than hand-editing PNGs.
+the named sources; no fault drill or container build is required. The SVG
+files in `docs/diagrams/` are the editable source of the pictures; the PNG files
+are made from them at twice the size, so change both together.
 
 Write docs and PRs around the problem, resulting behavior, meaningful validation
 and material limits. Use plain words and link evidence instead of replaying logs.

@@ -2,25 +2,23 @@
 
 This is a 2-task Flask service running on ECS Fargate behind an ALB in `us-west-2`, fronted by GitHub Actions for deploys and CloudWatch for SLO alarms. Every piece exists for a measured reason: the 30-second ALB `deregistration_delay`, the 14.4x fast-burn alarm, and the OIDC-only deploy path are the load-bearing tuning decisions documented in `slos.md` and `chaos-experiments.md`.
 
-## 1. Diagram
+## 1. Diagrams
 
-Two diagrams, one story each. Generated from `diagrams/architecture.py` (mingrammer/diagrams + AWS official icon set). Regenerate with `cd diagrams && .venv/bin/python architecture.py`.
+The lab was removed on 29 April 2026. The pictures and this page describe the Terraform code and workflows as they are now.
 
 ### 1a. Runtime: where requests, logs, and metrics flow
 
-![Runtime architecture](architecture-runtime.png)
+[![AWS architecture of the lab: load balancer, two Fargate tasks in private subnets, NAT gateway, ECR, CloudWatch alarms and SNS email](diagrams/architecture.png)](diagrams/architecture.svg)
 
-### 1b. Deploy pipeline: how a `git push` reaches a running task
+### 1b. Delivery: how a change is checked, deployed and rolled back
 
-![Deploy pipeline](architecture-deploy.png)
+[![Three lanes: checks with no AWS access, a manual deploy through OIDC, and a rollback done by a person](diagrams/delivery.png)](diagrams/delivery.svg)
 
-The deploy diagram is the security-relevant one. The blue OIDC path replaces what would otherwise be an `AWS_ACCESS_KEY_ID` in GitHub Secrets; the green action edges show the role's narrowly scoped permissions in flight (`docker push` to one ECR repo, `update-service` to one ECS service, `iam:PassRole` locked to `ecs-tasks.amazonaws.com`).
+The OIDC sign-in replaces what would otherwise be an `AWS_ACCESS_KEY_ID` in GitHub Secrets. The role it returns is narrow: `docker push` to one ECR repo, `update-service` on one ECS service, and `iam:PassRole` locked to `ecs-tasks.amazonaws.com`.
 
-### 1c. CI quality gates: PR-time gates protect main; main triggers deploy
+The two check workflows (`test.yml` running pytest and `terraform.yml` running fmt, validate, tflint and checkov) hold no AWS credentials. They run static checks and never touch the deploy role. Only `deploy.yml`, started by hand with the `deploy-lab` confirmation, exchanges an OIDC token for the `sre-app-gh-deploy` role.
 
-![CI quality gates](architecture-ci-gates.png)
-
-The CI gates diagram makes one asymmetry visible: the two PR-time workflows (`test.yml` running pytest and `terraform.yml` running fmt/validate/tflint/checkov) hold zero AWS credentials. They run static checks against local code and never touch the deploy role. Only `deploy.yml` on push-to-main exchanges an OIDC token for the `sre-app-gh-deploy` role and reaches AWS at all. A leaked PR-time workflow file cannot deploy.
+The SVG files in `docs/diagrams/` are the editable source. The PNG files are made from them at twice the size.
 
 ## 2. Components
 
@@ -30,15 +28,15 @@ The CI gates diagram makes one asymmetry visible: the two PR-time workflows (`te
 
 **ECS Fargate** (`infra/modules/service/ecs.tf`). One cluster, one service, one task definition. `cpu = 256`, `memory = 512`, `desired_count = 2`. `propagate_tags = "TASK_DEFINITION"` carries the `FIS-Target = "true"` tag from the task def to the running tasks so AWS FIS can target them when available. `lifecycle.ignore_changes = [task_definition, desired_count]` lets the GitHub Actions workflow register new revisions without `terraform apply` reverting them on the next plan.
 
-**ECR** (`infra/modules/service/ecr.tf`). One repository, `scan_on_push = true`, `image_tag_mutability = "MUTABLE"` so `:latest` can move. Lifecycle policy has two rules: priority 1 expires untagged images after 1 day, priority 2 keeps only the last 10 of whatever remains. Net effect: at most ~10 images live in the repo regardless of deploy frequency.
+**ECR** (`infra/modules/service/ecr.tf`). One repository, `scan_on_push = true`, `image_tag_mutability = "IMMUTABLE"`, so a pushed tag cannot be overwritten and deploys use the commit SHA. Lifecycle policy has two rules: priority 1 expires untagged images after 1 day, priority 2 keeps only the last 10 of whatever remains. Net effect: at most ~10 images live in the repo regardless of deploy frequency.
 
-**CloudWatch dashboard** (`infra/modules/observability/dashboard.tf`). 6 widgets at 60-second period: request count (1m sum), 5xx count (target + ELB), target response time (p50 + p99), target health (healthy + unhealthy host count), ECS running task count, and ECS CPU + memory utilization. The dashboard is the screenshot surface for `06-dashboard-during-chaos.png`.
+**CloudWatch dashboard** (`infra/modules/observability/dashboard.tf`). 6 widgets at 60-second period: request count (1m sum), 5xx count (target + ELB), target response time (p50 + p99), target health (healthy + unhealthy host count), ECS running task count, and ECS CPU + memory utilization. The dashboard is the screenshot surface for `07-dashboard-during-chaos.png`.
 
 **Burn-rate alarms** (`infra/modules/observability/alarms.tf`). Two alarms, both using `metric_query` with `IF(m2 > 0, m1 / m2, 0)` to guard against divide-by-zero on idle minutes. Fast-burn: 1-hour window, threshold `(1 - 0.99) * 14.4 = 0.144`. Slow-burn: 6-hour window, threshold `(1 - 0.99) * 6 = 0.06`. Both set `treat_missing_data = "notBreaching"`, the setting that kept the Phase 6 chaos run from producing a false page on the 1-hour window.
 
 **SNS** (`infra/modules/observability/sns.tf`). One topic, one email subscription. The subscription stays in `pending_confirmation` until the recipient clicks the AWS-sent confirmation email. The alarm fires regardless; only the email delivery requires confirmation. Production would route the same topic to PagerDuty.
 
-**GitHub OIDC + deploy role** (`infra/modules/cicd/main.tf`, `policies.tf`). The trust policy gates `sts:AssumeRoleWithWebIdentity` on two conditions: `:aud = sts.amazonaws.com` and `:sub StringLike repo:JadenRazo/sre-reference-app:*`. Four attached policies: ECR push (scoped to this repo), ECS deploy (UpdateService scoped to this service), `iam:PassRole` (scoped to the two ECS task roles, with `iam:PassedToService = ecs-tasks.amazonaws.com`), and CloudWatch Logs read. No static AWS credentials exist anywhere.
+**GitHub OIDC + deploy role** (`infra/modules/cicd/main.tf`, `policies.tf`). The trust policy gates `sts:AssumeRoleWithWebIdentity` on two conditions: `:aud = sts.amazonaws.com` and `:sub StringLike repo:JadenRazo/sre-reference-app:*`. Three attached policies: ECR push (scoped to this repo), ECS deploy (UpdateService scoped to this service), and `iam:PassRole` (scoped to the two ECS task roles, with `iam:PassedToService = ecs-tasks.amazonaws.com`). No static AWS credentials exist anywhere.
 
 ## 3. Request path
 
@@ -49,15 +47,15 @@ A single `GET /` from a browser to a 200 response:
 3. ALB forwards the request to the chosen Fargate task on container port 8080 over the private subnet.
 4. Gunicorn hands the request to Flask. The `before_request` hook stamps `X-Request-ID` and a `time.perf_counter` start. The handler runs: `random.random() < 0.05` triggers a 500 with `{"error": "intermittent"}`; otherwise 200 with `{"hello": "world"}`.
 5. The `after_request` hook computes `duration_ms`, sets `X-Request-ID` on the response, and returns it back through the ALB to the browser.
-6. Gunicorn writes a single JSON line to stdout. The awslogs driver ships it to `/ecs/sre-app` with fields `timestamp, level, message, app, version, request_id, method, path, status, duration_ms, remote_addr`. Retention on the log group is 7 days.
+6. Gunicorn writes a single JSON line to stdout. The awslogs driver ships it to `/ecs/sre-app` with fields `timestamp, level, message, app, version, request_id, method, path, status, duration_ms, remote_addr`. Retention on the log group is 365 days.
 
 ## 4. Deploy path
 
-A `git push` editing `app/main.py` to a new task revision running:
+From a manual start to a new task revision running:
 
-1. The `deploy` workflow (`.github/workflows/deploy.yml`) triggers on push to `main` with path filter `app/**`.
-2. The job requests an OIDC token (`permissions: id-token: write`) and exchanges it for `sre-app-gh-deploy` via `aws-actions/configure-aws-credentials@v4`. No static keys are stored in the repo.
-3. `aws-actions/amazon-ecr-login@v2` provides the docker registry login. `docker build` against `./app` tags the image with `${{ github.sha }}` and `:latest`, then pushes both.
+1. The `deploy` workflow (`.github/workflows/deploy.yml`) starts only by hand (`workflow_dispatch`) and runs only when the typed confirmation is `deploy-lab`. A push to `main` does not deploy.
+2. The job requests an OIDC token (`permissions: id-token: write`) and exchanges it for `sre-app-gh-deploy` via `aws-actions/configure-aws-credentials`. No static keys are stored in the repo.
+3. `aws-actions/amazon-ecr-login` provides the docker registry login. `docker build` against `./app` tags the image with `${{ github.sha }}` and pushes that one tag.
 4. The render step calls `describe-task-definition --include TAGS`, swaps the `image` field with the new SHA via `jq`, preserves the `FIS-Target` tag in the registered revision, and calls `register-task-definition`.
 5. `aws ecs update-service --task-definition <new ARN> --force-new-deployment` against `sre-app-cluster` and `sre-app`.
 6. `aws ecs wait services-stable` blocks until `runningCount == desiredCount` with the new revision. Typical wall-clock for this step is 1 to 2 minutes once the Fargate task pulls the new image.
