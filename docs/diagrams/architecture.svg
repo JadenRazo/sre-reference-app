@@ -56,7 +56,7 @@
     </g>
 </svg>
 <text x="269" y="217" font-size="16" font-weight="700" fill="#6b34d6" text-anchor="start">VPC</text>
-<text x="269" y="237" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">10.0.0.0/16 in two availability zones</text>
+<text x="269" y="237" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">10.0.0.0/16 in two availability zones, with one internet gateway</text>
 <rect x="245" y="258" width="215" height="440" rx="6" fill="#f2f6e8" stroke="#7aa116" stroke-width="2">
 </rect>
 <svg x="245" y="258" width="32" height="32" viewBox="0 0 40 40" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000">
@@ -130,7 +130,9 @@
 </path>
 <path d="M1190,904L1260,904" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
 </path>
-<path d="M1300,864L1300,778" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
+<path d="M1540,904L1572,904Q1580,904 1580,896L1580,237Q1580,229 1572,229L1066,229" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
+</path>
+<path d="M1400,864L1400,803Q1400,795 1392,795L808,795Q800,795 800,787L800,678" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
 </path>
 <svg x="66" y="501" width="58" height="58" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000">
 <g id="i7-Icon-Resource/General-Resource/Res_Users_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -148,7 +150,7 @@
     </g>
 </svg>
 <text x="352" y="403" font-size="16.5" font-weight="700" fill="#1b2430" text-anchor="middle">NAT gateway</text>
-<text x="352" y="422" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">outbound HTTPS,</text>
+<text x="352" y="422" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">image pulls and logs,</text>
 <text x="352" y="441" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">zone A only</text>
 <svg x="323" y="501" width="58" height="58" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000">
 <g id="i9-Icon-Resource/Networking-and-Content-Delivery/Res_Elastic-Load-Balancing_Application-Load-Balancer_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -332,9 +334,19 @@
 <text x="848" y="234" font-size="14.5" font-weight="700" fill="#2c7a2c" text-anchor="middle">image pull</text>
 </g>
 <g>
-<rect x="553.0" y="713.0" width="174.0" height="18.0" fill="#ffffff">
+<rect x="536.2" y="713.0" width="207.5" height="18.0" fill="#ffffff">
 </rect>
-<text x="640" y="726" font-size="14.5" font-weight="700" fill="#b0186a" text-anchor="middle">request and 5xx counts</text>
+<text x="640" y="726" font-size="14.5" font-weight="700" fill="#b0186a" text-anchor="middle">request and task 5xx counts</text>
+</g>
+<g>
+<rect x="1223.5" y="221.0" width="93.1" height="18.0" fill="#fbfdfd">
+</rect>
+<text x="1270" y="234" font-size="14.5" font-weight="700" fill="#2c7a2c" text-anchor="middle">image push</text>
+</g>
+<g>
+<rect x="948.3" y="787.0" width="303.4" height="18.0" fill="#ffffff">
+</rect>
+<text x="1100" y="800" font-size="14.5" font-weight="700" fill="#2c7a2c" text-anchor="middle">new task revision, then update the service</text>
 </g>
 <path d="M40 1010H86" stroke="#33475b" stroke-width="2.2" marker-end="url(#m-request)">
 </path>
