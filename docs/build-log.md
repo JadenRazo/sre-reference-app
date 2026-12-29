@@ -18,6 +18,8 @@ The deploy workflow started on a push to `main` during the build. It has been ma
 
 ## Screenshots
 
+Gray boxes cover the account number.
+
 First deploy, 28 April:
 
 ![ECR image list with one image tagged latest and v1](../screenshots/02-ecr-repository.png)

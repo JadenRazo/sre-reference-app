@@ -8,9 +8,8 @@
 # repo:JadenRazo/sre-reference-app:* so a fork or unrelated repo cannot
 # assume the role even with a leaked workflow file.
 #
-# All the env values below are public AWS resource identifiers, not
-# secrets. The role ARN is safe to commit because it is useless without
-# the OIDC trust policy that gates assumption.
+# The account number comes from the repository secret AWS_ACCOUNT_ID. It is
+# no credential, but as a secret it also stays hidden in the public logs.
 
 name: deploy
 
@@ -28,7 +27,6 @@ permissions:
 
 env:
   AWS_REGION: us-west-2
-  AWS_DEPLOY_ROLE_ARN: arn:aws:iam::569239324174:role/sre-app-gh-deploy
   ECR_REPOSITORY: sre-app
   ECS_CLUSTER: sre-app-cluster
   ECS_SERVICE: sre-app
@@ -48,7 +46,7 @@ jobs:
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # v6
         with:
-          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/sre-app-gh-deploy
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Confirm assumed identity
